@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Cursor Resize Preview - test.png</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; background: #f4f4f6; color: #1a1a1a; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; gap: 16px; flex-wrap: wrap; }
+  .controls { display: flex; gap: 12px; align-items: center; font-size: 14px; }
+  .grid { display: flex; flex-direction: column; gap: 16px; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px; }
+  .meta { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; font-size: 14px; color: #555; }
+  .meta strong { font-size: 16px; color: #111; }
+  .swatches { display: flex; gap: 12px; flex-wrap: wrap; }
+  .swatch { padding: 16px; border-radius: 6px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; min-width: 120px; min-height: 120px; }
+  .bg-light { background: #ffffff; }
+  .bg-dark { background: #1e1e24; }
+  .bg-checker {
+    background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-color: #fff;
+  }
+  .actions { margin-top: 12px; display: flex; align-items: center; gap: 12px; }
+  .filename { font-family: monospace; font-size: 12px; color: #666; }
+  button { padding: 6px 12px; border: 1px solid #333; background: #222; color: #fff; border-radius: 4px; cursor: pointer; }
+  button.secondary { background: #fff; color: #222; }
+  body.testing-cursor, body.testing-cursor * { cursor: none !important; }
+  #ghost-cursor {
+    position: fixed; top: 0; left: 0; pointer-events: none; z-index: 999999;
+    display: none; will-change: transform;
+  }
+  #status-bar { font-size: 13px; color: #b91c1c; font-weight: 600; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 style="margin:0; font-size:20px;">カーソル縮小プレビュー: test.png</h1>
+      <div id="status-bar"></div>
+    </div>
+    <div class="controls">
+      <label>ホットスポットX (%): <input id="hx" type="number" value="0" min="0" max="100" style="width:54px"></label>
+      <label>Y (%): <input id="hy" type="number" value="0" min="0" max="100" style="width:54px"></label>
+      <button id="stop-test" type="button" class="secondary">追従テスト終了 (Esc)</button>
+    </div>
+  </header>
+
+  <div class="grid">
+      <div class="card">
+        <div class="meta">
+          <strong>256×256px</strong>
+          <span>lanczos3</span>
+          <span>46.3 KB</span>
+        </div>
+        <div class="swatches">
+          <div class="swatch bg-light"><img src="/images/test/test_256px_lanczos3.png" width="256" height="256" alt="test_256px_lanczos3.png"></div>
+          <div class="swatch bg-dark"><img src="/images/test/test_256px_lanczos3.png" width="256" height="256" alt="test_256px_lanczos3.png"></div>
+          <div class="swatch bg-checker"><img src="/images/test/test_256px_lanczos3.png" width="256" height="256" alt="test_256px_lanczos3.png"></div>
+        </div>
+        <div class="actions">
+          <button type="button" data-test-src="/images/test/test_256px_lanczos3.png" data-test-size="256">この画像で追従テスト</button>
+          <span class="filename">test_256px_lanczos3.png</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="meta">
+          <strong>256×256px</strong>
+          <span>mitchell</span>
+          <span>38.9 KB</span>
+        </div>
+        <div class="swatches">
+          <div class="swatch bg-light"><img src="/images/test/test_256px_mitchell.png" width="256" height="256" alt="test_256px_mitchell.png"></div>
+          <div class="swatch bg-dark"><img src="/images/test/test_256px_mitchell.png" width="256" height="256" alt="test_256px_mitchell.png"></div>
+          <div class="swatch bg-checker"><img src="/images/test/test_256px_mitchell.png" width="256" height="256" alt="test_256px_mitchell.png"></div>
+        </div>
+        <div class="actions">
+          <button type="button" data-test-src="/images/test/test_256px_mitchell.png" data-test-size="256">この画像で追従テスト</button>
+          <span class="filename">test_256px_mitchell.png</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="meta">
+          <strong>128×128px</strong>
+          <span>lanczos3</span>
+          <span>16.9 KB</span>
+        </div>
+        <div class="swatches">
+          <div class="swatch bg-light"><img src="/images/test/test_128px_lanczos3.png" width="128" height="128" alt="test_128px_lanczos3.png"></div>
+          <div class="swatch bg-dark"><img src="/images/test/test_128px_lanczos3.png" width="128" height="128" alt="test_128px_lanczos3.png"></div>
+          <div class="swatch bg-checker"><img src="/images/test/test_128px_lanczos3.png" width="128" height="128" alt="test_128px_lanczos3.png"></div>
+        </div>
+        <div class="actions">
+          <button type="button" data-test-src="/images/test/test_128px_lanczos3.png" data-test-size="128">この画像で追従テスト</button>
+          <span class="filename">test_128px_lanczos3.png</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="meta">
+          <strong>128×128px</strong>
+          <span>mitchell</span>
+          <span>15.2 KB</span>
+        </div>
+        <div class="swatches">
+          <div class="swatch bg-light"><img src="/images/test/test_128px_mitchell.png" width="128" height="128" alt="test_128px_mitchell.png"></div>
+          <div class="swatch bg-dark"><img src="/images/test/test_128px_mitchell.png" width="128" height="128" alt="test_128px_mitchell.png"></div>
+          <div class="swatch bg-checker"><img src="/images/test/test_128px_mitchell.png" width="128" height="128" alt="test_128px_mitchell.png"></div>
+        </div>
+        <div class="actions">
+          <button type="button" data-test-src="/images/test/test_128px_mitchell.png" data-test-size="128">この画像で追従テスト</button>
+          <span class="filename">test_128px_mitchell.png</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="meta">
+          <strong>64×64px</strong>
+          <span>lanczos3</span>
+          <span>5.6 KB</span>
+        </div>
+        <div class="swatches">
+          <div class="swatch bg-light"><img src="/images/test/test_64px_lanczos3.png" width="64" height="64" alt="test_64px_lanczos3.png"></div>
+          <div class="swatch bg-dark"><img src="/images/test/test_64px_lanczos3.png" width="64" height="64" alt="test_64px_lanczos3.png"></div>
+          <div class="swatch bg-checker"><img src="/images/test/test_64px_lanczos3.png" width="64" height="64" alt="test_64px_lanczos3.png"></div>
+        </div>
+        <div class="actions">
+          <button type="button" data-test-src="/images/test/test_64px_lanczos3.png" data-test-size="64">この画像で追従テスト</button>
+          <span class="filename">test_64px_lanczos3.png</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="meta">
+          <strong>64×64px</strong>
+          <span>mitchell</span>
+          <span>5.2 KB</span>
+        </div>
+        <div class="swatches">
+          <div class="swatch bg-light"><img src="/images/test/test_64px_mitchell.png" width="64" height="64" alt="test_64px_mitchell.png"></div>
+          <div class="swatch bg-dark"><img src="/images/test/test_64px_mitchell.png" width="64" height="64" alt="test_64px_mitchell.png"></div>
+          <div class="swatch bg-checker"><img src="/images/test/test_64px_mitchell.png" width="64" height="64" alt="test_64px_mitchell.png"></div>
+        </div>
+        <div class="actions">
+          <button type="button" data-test-src="/images/test/test_64px_mitchell.png" data-test-size="64">この画像で追従テスト</button>
+          <span class="filename">test_64px_mitchell.png</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="meta">
+          <strong>48×48px</strong>
+          <span>lanczos3</span>
+          <span>3.6 KB</span>
+        </div>
+        <div class="swatches">
+          <div class="swatch bg-light"><img src="/images/test/test_48px_lanczos3.png" width="48" height="48" alt="test_48px_lanczos3.png"></div>
+          <div class="swatch bg-dark"><img src="/images/test/test_48px_lanczos3.png" width="48" height="48" alt="test_48px_lanczos3.png"></div>
+          <div class="swatch bg-checker"><img src="/images/test/test_48px_lanczos3.png" width="48" height="48" alt="test_48px_lanczos3.png"></div>
+        </div>
+        <div class="actions">
+          <button type="button" data-test-src="/images/test/test_48px_lanczos3.png" data-test-size="48">この画像で追従テスト</button>
+          <span class="filename">test_48px_lanczos3.png</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="meta">
+          <strong>48×48px</strong>
+          <span>mitchell</span>
+          <span>3.3 KB</span>
+        </div>
+        <div class="swatches">
+          <div class="swatch bg-light"><img src="/images/test/test_48px_mitchell.png" width="48" height="48" alt="test_48px_mitchell.png"></div>
+          <div class="swatch bg-dark"><img src="/images/test/test_48px_mitchell.png" width="48" height="48" alt="test_48px_mitchell.png"></div>
+          <div class="swatch bg-checker"><img src="/images/test/test_48px_mitchell.png" width="48" height="48" alt="test_48px_mitchell.png"></div>
+        </div>
+        <div class="actions">
+          <button type="button" data-test-src="/images/test/test_48px_mitchell.png" data-test-size="48">この画像で追従テスト</button>
+          <span class="filename">test_48px_mitchell.png</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="meta">
+          <strong>32×32px</strong>
+          <span>lanczos3</span>
+          <span>1.9 KB</span>
+        </div>
+        <div class="swatches">
+          <div class="swatch bg-light"><img src="/images/test/test_32px_lanczos3.png" width="32" height="32" alt="test_32px_lanczos3.png"></div>
+          <div class="swatch bg-dark"><img src="/images/test/test_32px_lanczos3.png" width="32" height="32" alt="test_32px_lanczos3.png"></div>
+          <div class="swatch bg-checker"><img src="/images/test/test_32px_lanczos3.png" width="32" height="32" alt="test_32px_lanczos3.png"></div>
+        </div>
+        <div class="actions">
+          <button type="button" data-test-src="/images/test/test_32px_lanczos3.png" data-test-size="32">この画像で追従テスト</button>
+          <span class="filename">test_32px_lanczos3.png</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="meta">
+          <strong>32×32px</strong>
+          <span>mitchell</span>
+          <span>1.8 KB</span>
+        </div>
+        <div class="swatches">
+          <div class="swatch bg-light"><img src="/images/test/test_32px_mitchell.png" width="32" height="32" alt="test_32px_mitchell.png"></div>
+          <div class="swatch bg-dark"><img src="/images/test/test_32px_mitchell.png" width="32" height="32" alt="test_32px_mitchell.png"></div>
+          <div class="swatch bg-checker"><img src="/images/test/test_32px_mitchell.png" width="32" height="32" alt="test_32px_mitchell.png"></div>
+        </div>
+        <div class="actions">
+          <button type="button" data-test-src="/images/test/test_32px_mitchell.png" data-test-size="32">この画像で追従テスト</button>
+          <span class="filename">test_32px_mitchell.png</span>
+        </div>
+      </div></div>
+  <img id="ghost-cursor" alt="">
+
+  <script>
+    const ghost = document.getElementById('ghost-cursor');
+    const statusBar = document.getElementById('status-bar');
+    const hxInput = document.getElementById('hx');
+    const hyInput = document.getElementById('hy');
+    let activeSize = 0;
+
+    function stopTest() {
+      document.body.classList.remove('testing-cursor');
+      ghost.style.display = 'none';
+      activeSize = 0;
+      statusBar.textContent = '';
+    }
+
+    document.querySelectorAll('[data-test-src]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeSize = Number(btn.dataset.testSize);
+        ghost.src = btn.dataset.testSrc;
+        ghost.width = activeSize;
+        ghost.height = activeSize;
+        ghost.style.display = 'block';
+        document.body.classList.add('testing-cursor');
+        statusBar.textContent = '追従テスト中: ' + activeSize + 'px（Escキーで解除）';
+      });
+    });
+
+    document.getElementById('stop-test').addEventListener('click', stopTest);
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') stopTest(); });
+    window.addEventListener('pointermove', (e) => {
+      if (!activeSize) return;
+      const offsetX = activeSize * (Number(hxInput.value) / 100);
+      const offsetY = activeSize * (Number(hyInput.value) / 100);
+      ghost.style.transform = `translate3d(${e.clientX - offsetX}px, ${e.clientY - offsetY}px, 0)`;
+    });
+  </script>
+</body>
+</html>
